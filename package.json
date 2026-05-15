@@ -1,0 +1,21 @@
+{
+  "name": "oka-qa-automation",
+  "version": "1.0.0",
+  "description": "Reto tecnico QA Automation OKA - UI (OrangeHRM) y API (Petstore)",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --project=chromium tests/ui",
+    "test:api": "playwright test --project=api",
+    "test:firefox": "playwright test --project=firefox",
+    "test:all": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.8.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^6.0.3"
+  }
+}
