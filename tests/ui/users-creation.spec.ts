@@ -61,7 +61,7 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
   test('Usuario creado puede hacer login (flujo end-to-end cross-escenario)', async ({ page, context }, testInfo) => {
     test.skip(
       testInfo.project.name === 'edge',
-      'Re-login tras crear usuario tiene comportamiento Firefox-specific (storage residual no se limpia con clearCookies). El flujo E2E queda cubierto en project=chrome; cross-browser ya validado en los otros 14 tests UI.',
+      'Skip en project=edge (Firefox en CI): el flujo logout+relogin tiene state residual que requiere refactor a contexts aislados. Cross-browser cubierto en los otros tests UI.',
     );
 
     const form = new UserFormPage(page);
@@ -80,9 +80,7 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
     });
     await context.clearCookies();
     await login.goto();
-
     await login.login(newUsername, defaultTestPassword);
-
     await dashboard.expectLoaded();
   });
 });
