@@ -30,8 +30,12 @@ export default defineConfig({
   projects: [
     // Setup project: corre PRIMERO y deja un storageState que los demás
     // projects reutilizan. Esto evita repetir login en cada test.
+    // Usa channel: chrome igual que los projects dependientes — sin esto
+    // intenta lanzar el chromium-headless-shell descargado en AppData,
+    // que AppLocker bloquea en entornos corporativos.
     {
       name: 'setup',
+      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
       testMatch: /tests\/setup\/.*\.setup\.ts/,
     },
     {
