@@ -30,14 +30,7 @@ export async function createDisposableUser(
   await form.gotoAdd();
   await form.fill(buildUserInput({ username, employeeNameSearch: firstName }));
   await form.save();
-
-  const successToast = page.locator('.oxd-toast').filter({ hasText: /Successfully Saved/i }).first();
-  const redirected = page.waitForURL(/\/admin\/viewSystemUsers/, { timeout: 7000 }).then(() => true).catch(() => false);
-  const toasted = successToast.waitFor({ state: 'visible', timeout: 7000 }).then(() => true).catch(() => false);
-  const [ok1, ok2] = await Promise.all([redirected, toasted]);
-  if (!ok1 && !ok2) {
-    throw new Error(`No se pudo crear el usuario "${username}" para el empleado "${firstName} ${lastName}".`);
-  }
+  await form.waitForSaveSuccess();
 
   return username;
 }

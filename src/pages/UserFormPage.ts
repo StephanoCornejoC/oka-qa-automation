@@ -96,6 +96,19 @@ export class UserFormPage {
     await this.saveButton.click();
   }
 
+  async waitForSaveSuccess(): Promise<void> {
+    const redirected = this.page.waitForURL(/\/admin\/viewSystemUsers/, { timeout: 7000 })
+      .then(() => true).catch(() => false);
+    const toasted = this.page.locator('.oxd-toast')
+      .filter({ hasText: /Successfully Saved/i }).first()
+      .waitFor({ state: 'visible', timeout: 7000 })
+      .then(() => true).catch(() => false);
+    const [ok1, ok2] = await Promise.all([redirected, toasted]);
+    if (!ok1 && !ok2) {
+      throw new Error('Form save no confirmó éxito: sin redirect ni toast "Successfully Saved".');
+    }
+  }
+
   async getValidationErrorTexts(): Promise<string[]> {
     return this.validationErrors.allTextContents();
   }

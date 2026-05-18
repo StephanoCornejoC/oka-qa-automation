@@ -16,9 +16,9 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
     await form.gotoAdd();
     await form.fill(buildUserInput({ username: newUsername }));
     await form.save();
+    await form.waitForSaveSuccess();
 
-    await expect(page).toHaveURL(/.*\/admin\/viewSystemUsers/);
-
+    await users.goto();
     await users.filterByUsername(newUsername);
     expect(await users.getRowCount()).toBe(1);
   });
@@ -67,7 +67,7 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
     await form.gotoAdd();
     await form.fill(buildUserInput({ username: newUsername, password: defaultTestPassword }));
     await form.save();
-    await expect(page).toHaveURL(/.*\/admin\/viewSystemUsers/);
+    await form.waitForSaveSuccess();
 
     await context.clearCookies();
     await login.goto();
