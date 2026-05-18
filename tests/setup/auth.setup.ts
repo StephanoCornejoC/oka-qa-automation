@@ -1,4 +1,4 @@
-import { test as setup, expect } from '@playwright/test';
+import { test as setup } from '@playwright/test';
 import { LoginPage } from '../../src/pages/LoginPage';
 import { DashboardPage } from '../../src/pages/DashboardPage';
 import { adminUser } from '../../src/fixtures/credentials';

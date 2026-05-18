@@ -33,8 +33,6 @@ export class UserFormPage {
     this.userRoleDropdown = page.locator('.oxd-input-group')
       .filter({ hasText: 'User Role' }).locator('.oxd-select-text');
 
-    // Employee Name es un autocomplete (no un dropdown). El input vive
-    // adentro de .oxd-autocomplete-text-input.
     this.employeeNameInput = page.locator('.oxd-autocomplete-text-input input');
 
     this.statusDropdown = page.locator('.oxd-input-group')
@@ -43,10 +41,6 @@ export class UserFormPage {
     this.usernameInput = page.locator('.oxd-input-group')
       .filter({ hasText: 'Username' }).locator('input.oxd-input');
 
-    // En el form solo hay 2 inputs type=password en el orden visual:
-    // Password, Confirm Password. Tomarlos por índice es mas robusto que
-    // filter({ hasText }) — el texto del label puede variar entre versiones
-    // de OrangeHRM (saltos de linea, asteriscos, hints de validacion).
     const passwordInputs = page.locator('input[type="password"]');
     this.passwordInput = passwordInputs.first();
     this.confirmPasswordInput = passwordInputs.nth(1);
@@ -71,10 +65,6 @@ export class UserFormPage {
 
   async selectEmployee(searchText: string) {
     await this.employeeNameInput.fill(searchText);
-    // OrangeHRM muestra una opción "Searching..." mientras carga el
-    // autocomplete. Si clickeamos antes de que termine, el dropdown se
-    // cierra sin seleccionar nada y el input queda con el texto tipeado.
-    // Esperar a que la opcion "Searching" desaparezca antes de elegir.
     await expect(
       this.page.locator('.oxd-autocomplete-option').filter({ hasText: /Searching/ })
     ).toHaveCount(0);
@@ -83,8 +73,6 @@ export class UserFormPage {
     await expect(firstOption).toBeVisible();
     await firstOption.click();
 
-    // Sanity check: el input se actualizó con el nombre real seleccionado,
-    // no quedó con el texto que tipeamos.
     await expect(this.employeeNameInput).not.toHaveValue(searchText);
   }
 

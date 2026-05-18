@@ -1,7 +1,6 @@
 import { Locator, Page, expect } from '@playwright/test';
 
 type UserRole = 'Admin' | 'ESS';
-type UserStatus = 'Enabled' | 'Disabled';
 
 export class UsersListPage {
   readonly page: Page;
