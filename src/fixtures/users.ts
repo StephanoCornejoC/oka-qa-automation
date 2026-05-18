@@ -1,4 +1,4 @@
-import { Page, expect } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { UserFormPage, UserFormInput } from '../pages/UserFormPage';
 
 /**
@@ -39,21 +39,31 @@ export async function createDisposableUser(
   employeeSearch = 'a',
 ): Promise<string> {
   const form = new UserFormPage(page);
-  await form.gotoAdd();
-  await form.fill(buildUserInput({ username, employeeNameSearch: employeeSearch }));
-  await form.save();
 
-  // Si el Save no redirige, hubo un error de validación. En el demo el
-  // motivo más probable es que el empleado ya tiene user asignado.
-  // Reintentar con otra letra (e, i, o, u) para tomar otro empleado.
-  const fallbacks = ['e', 'i', 'o', 'u'];
-  for (const next of fallbacks) {
-    if (!page.url().includes('saveSystemUser')) break;
-    await form.gotoAdd();
-    await form.fill(buildUserInput({ username, employeeNameSearch: next }));
-    await form.save();
+  // El pool de empleados sin user en el demo se agota entre runs. Probamos
+  // un rango amplio de iniciales hasta encontrar uno disponible. Capturamos
+  // excepciones porque selectEmployee tira si la búsqueda no da matches.
+  const fallbacks = [
+    employeeSearch, 'e', 'i', 'o', 'u',
+    'j', 'm', 's', 'b', 'c', 'd', 'r', 't', 'l', 'p',
+  ];
+
+  for (const letter of fallbacks) {
+    try {
+      await form.gotoAdd();
+      await form.fill(buildUserInput({ username, employeeNameSearch: letter }));
+      await form.save();
+      if (!page.url().includes('saveSystemUser')) {
+        return username; // Éxito: el form redirigió a la lista
+      }
+    } catch {
+      // Esta letra no funcionó (autocomplete vacío o employee tomado).
+      // Intentamos la siguiente sin romper el flujo.
+    }
   }
 
-  await expect(page).toHaveURL(/.*\/admin\/viewSystemUsers/);
-  return username;
+  throw new Error(
+    `No se pudo crear el usuario "${username}": el pool de empleados ` +
+    `sin user asignado en el demo de OrangeHRM está agotado en este momento.`,
+  );
 }
