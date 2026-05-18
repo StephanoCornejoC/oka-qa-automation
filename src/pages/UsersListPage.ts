@@ -45,10 +45,10 @@ export class UsersListPage {
     // Acotar a las filas DENTRO del table-body para no contar cards de otros
     // componentes que puedan tener clases similares.
     this.tableRows = page.locator('.oxd-table-body .oxd-table-card');
-    // OrangeHRM muestra "No Records Found" tanto en la tabla como en un
-    // toast (notificación flotante). Scope al table-body para apuntar al
-    // mensaje persistente, no al toast volátil que desaparece a los ~3s.
-    this.noRecordsMessage = page.locator('.oxd-table-body').getByText('No Records Found');
+    // 'No Records Found' aparece en >=1 lugar (mensaje en la tabla y un
+    // toast). first() es suficiente para validar visibilidad — no nos
+    // importa cuál exactamente, queremos saber si la app dice que no hay.
+    this.noRecordsMessage = page.getByText('No Records Found').first();
 
     this.addButton = page.getByRole('button', { name: 'Add' });
   }
@@ -81,12 +81,19 @@ export class UsersListPage {
   }
 
   async waitForResults() {
-    // El contador "(N) Records Found" aparece al terminar el fetch. Luego
-    // esperamos que la cantidad de cards en el DOM coincida con N para
-    // evitar leer la tabla mid-render.
+    // 1) Esperar que terminen las requests HTTP del filtro. Sin esto, el
+    //    contador y la tabla pueden mostrar resultados de la búsqueda
+    //    anterior cuando los leemos.
+    await this.page.waitForLoadState('networkidle');
+    // 2) El contador "(N) Records Found" aparece al terminar el fetch.
     await expect(this.recordsCountText).toBeVisible();
+    // 3) Conciliar contador del header vs DOM. OrangeHRM pagina a 50 por
+    //    página: si el header dice más de 50, solo 50 cards visibles.
+    //    Si dice 0, el cuerpo de la tabla queda vacío (sin cards).
     const expected = await this.getRecordsCountFromHeader();
-    await expect(this.tableRows).toHaveCount(expected);
+    const PAGE_SIZE = 50;
+    const expectedInDom = Math.min(expected, PAGE_SIZE);
+    await expect(this.tableRows).toHaveCount(expectedInDom);
   }
 
   async getRecordsCountFromHeader(): Promise<number> {

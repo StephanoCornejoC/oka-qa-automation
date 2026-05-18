@@ -27,12 +27,33 @@ export function buildUserInput(overrides: Partial<UserFormInput> = {}): UserForm
  * Crea un usuario rápido descartable. Se usa cuando el test necesita un
  * usuario existente para probar otra acción (ej. eliminar). Devuelve el
  * username creado.
+ *
+ * Recibe `employeeSearch` opcional (default 'a') porque el pool de
+ * empleados sin user en el demo se va agotando entre runs. Si el
+ * employee elegido ya tiene user, el Save falla — reintentamos con
+ * letras distintas hasta encontrar uno disponible.
  */
-export async function createDisposableUser(page: Page, username: string): Promise<string> {
+export async function createDisposableUser(
+  page: Page,
+  username: string,
+  employeeSearch = 'a',
+): Promise<string> {
   const form = new UserFormPage(page);
   await form.gotoAdd();
-  await form.fill(buildUserInput({ username }));
+  await form.fill(buildUserInput({ username, employeeNameSearch: employeeSearch }));
   await form.save();
+
+  // Si el Save no redirige, hubo un error de validación. En el demo el
+  // motivo más probable es que el empleado ya tiene user asignado.
+  // Reintentar con otra letra (e, i, o, u) para tomar otro empleado.
+  const fallbacks = ['e', 'i', 'o', 'u'];
+  for (const next of fallbacks) {
+    if (!page.url().includes('saveSystemUser')) break;
+    await form.gotoAdd();
+    await form.fill(buildUserInput({ username, employeeNameSearch: next }));
+    await form.save();
+  }
+
   await expect(page).toHaveURL(/.*\/admin\/viewSystemUsers/);
   return username;
 }

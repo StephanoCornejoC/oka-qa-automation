@@ -38,6 +38,10 @@ test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
   });
 
   test('Acción Eliminar sobre un usuario → validar confirmación y desaparición del registro', async ({ page }) => {
+    // Timeout extendido: createDisposableUser puede reintentar con
+    // varios employees si el pool del demo está agotado en este run.
+    test.setTimeout(90_000);
+
     const users = new UsersListPage(page);
 
     // Crear un usuario throwaway para borrarlo, en lugar de borrar uno real.
@@ -51,7 +55,12 @@ test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
 
     await users.deleteRow(0);
 
-    await expect(users.noRecordsMessage).toBeVisible();
+    // Después del delete OrangeHRM no garantiza mantener el filtro: a
+    // veces recarga la lista completa, otras conserva el filtro vacío.
+    // Re-aplicamos el filtro y verificamos que el row count sea 0 —
+    // criterio más robusto que asertar el texto "No Records Found".
+    await users.filterByUsername(throwawayUsername);
+    expect(await users.getRowCount()).toBe(0);
   });
 
   test('Filtro sin resultados (username inexistente) → validar mensaje "No Records Found"', async ({ page }) => {
