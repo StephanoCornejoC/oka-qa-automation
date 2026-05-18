@@ -5,7 +5,7 @@ export class LoginPage {
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
-  readonly invalidCredentialsAlert: Locator;
+  readonly invalidCredentials: Locator;
   readonly fieldErrors: Locator;
 
   constructor(page: Page) {
@@ -13,7 +13,7 @@ export class LoginPage {
     this.usernameInput = page.getByPlaceholder('Username');
     this.passwordInput = page.getByPlaceholder('Password');
     this.loginButton = page.getByRole('button', { name: /login/i });
-    this.invalidCredentialsAlert = page.getByText('Invalid credentials');
+    this.invalidCredentials = page.getByText('Invalid credentials');
     this.fieldErrors = page.locator('.oxd-input-field-error-message');
   }
 

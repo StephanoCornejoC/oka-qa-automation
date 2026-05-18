@@ -3,8 +3,8 @@ import { LoginPage } from '../../src/pages/LoginPage';
 import { DashboardPage } from '../../src/pages/DashboardPage';
 import { adminUser } from '../../src/fixtures/credentials';
 
-test.describe('E-UI-01 | Login - flujo completo', () => {
-  test('login exitoso redirige al dashboard y muestra el usuario', async ({ page }) => {
+test.describe('E-UI-01: Login - flujo completo', () => {
+  test('Login exitoso con credenciales válidas → validar redirección al dashboard y nombre de usuario visible', async ({ page }) => {
     const login = new LoginPage(page);
     const dashboard = new DashboardPage(page);
 
@@ -18,17 +18,17 @@ test.describe('E-UI-01 | Login - flujo completo', () => {
     expect(userName.trim().length).toBeGreaterThan(0);
   });
 
-  test('login fallido con password incorrecto muestra "Invalid credentials"', async ({ page }) => {
+  test('Login fallido con contraseña incorrecta → validar mensaje de error específico', async ({ page }) => {
     const login = new LoginPage(page);
 
     await login.goto();
     await login.login(adminUser.username, 'definitelyWrong123');
 
-    await expect(login.invalidCredentialsAlert).toBeVisible();
+    await expect(login.invalidCredentials).toBeVisible();
     await expect(page).not.toHaveURL(/.*\/dashboard\/index/);
   });
 
-  test('login fallido con usuario vacio dispara mensaje "Required"', async ({ page }) => {
+  test('Login fallido con usuario vacío → validar mensaje de campo requerido', async ({ page }) => {
     const login = new LoginPage(page);
 
     await login.goto();
@@ -40,7 +40,7 @@ test.describe('E-UI-01 | Login - flujo completo', () => {
     expect(errors).toContain('Required');
   });
 
-  test('logout devuelve a la pantalla de login', async ({ page }) => {
+  test('Logout → validar redirección a pantalla de login', async ({ page }) => {
     const login = new LoginPage(page);
     const dashboard = new DashboardPage(page);
 
@@ -54,7 +54,7 @@ test.describe('E-UI-01 | Login - flujo completo', () => {
     await expect(login.usernameInput).toBeVisible();
   });
 
-  test('acceso directo a URL protegida sin sesion redirige al login', async ({ page }) => {
+  test('Intento de acceso directo a URL protegida sin sesión → validar redirección al login', async ({ page }) => {
     // Sin loguearse, intento entrar al dashboard directo
     await page.goto('/web/index.php/dashboard/index');
 
