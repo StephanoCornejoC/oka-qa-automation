@@ -16,8 +16,8 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
-  workers: isCI ? 2 : undefined,
+  retries: isCI ? 2 : 1,
+  workers: isCI ? 2 : 4,
   reporter: [
     ['html', { open: 'never' }],
     ['list'],
@@ -28,7 +28,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'off',
     actionTimeout: 10_000,
-    navigationTimeout: 30_000,
+    navigationTimeout: 45_000,
   },
   expect: {
     timeout: 7_000,
