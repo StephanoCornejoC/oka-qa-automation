@@ -69,6 +69,10 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
     await form.save();
     await form.waitForSaveSuccess();
 
+    await page.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
     await context.clearCookies();
     await login.goto();
 
