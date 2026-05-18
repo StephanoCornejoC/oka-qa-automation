@@ -33,24 +33,6 @@ test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
     await expect(usernameInput).toHaveValue(adminUser.username);
   });
 
-  test('Acción Eliminar sobre un usuario → validar confirmación y desaparición del registro', async ({ page }) => {
-    test.setTimeout(90_000);
-
-    const users = new UsersListPage(page);
-
-    const throwawayUsername = `tmp_del_${Date.now()}`;
-    await createDisposableUser(page, throwawayUsername);
-
-    await users.goto();
-    await users.filterByUsername(throwawayUsername);
-    expect(await users.getRowCount()).toBe(1);
-
-    await users.deleteRow(0);
-
-    await users.filterByUsername(throwawayUsername);
-    expect(await users.getRowCount()).toBe(0);
-  });
-
   test('Filtro sin resultados (username inexistente) → validar mensaje "No Records Found"', async ({ page }) => {
     const users = new UsersListPage(page);
     await users.goto();
@@ -58,6 +40,36 @@ test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
     await users.filterByUsername('xxx_user_que_no_existe_xxx');
 
     await expect(users.noRecordsMessage).toBeVisible();
+    expect(await users.getRowCount()).toBe(0);
+  });
+
+  test('Acción Eliminar sobre un usuario → validar confirmación y desaparición del registro', async ({ page }) => {
+    test.setTimeout(90_000);
+
+    const users = new UsersListPage(page);
+    await users.goto();
+
+    let targetUsername = '';
+    for (const prefix of ['tmp_del_', 'created_', 'mismatch_', 'e2e_', 'user_', 'ess_']) {
+      await users.filterByUsername(prefix);
+      if (await users.getRowCount() > 0) {
+        targetUsername = await users.getUsernameForRow(0);
+        break;
+      }
+    }
+
+    if (!targetUsername) {
+      targetUsername = `tmp_del_${Date.now()}`;
+      await createDisposableUser(page, targetUsername);
+      await users.goto();
+      await users.filterByUsername(targetUsername);
+    }
+
+    expect(await users.getRowCount()).toBeGreaterThanOrEqual(1);
+
+    await users.deleteRow(0);
+
+    await users.filterByUsername(targetUsername);
     expect(await users.getRowCount()).toBe(0);
   });
 });

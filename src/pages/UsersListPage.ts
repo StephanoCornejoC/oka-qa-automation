@@ -78,6 +78,11 @@ export class UsersListPage {
     return this.tableRows.count();
   }
 
+  async getUsernameForRow(rowIndex: number): Promise<string> {
+    const row = this.tableRows.nth(rowIndex);
+    return (await row.locator('.oxd-table-cell').nth(1).textContent())?.trim() ?? '';
+  }
+
   async getRolesInResults(): Promise<string[]> {
     return this.page.locator('.oxd-table-body .oxd-table-row').evaluateAll(rows =>
       rows.map(row => {
