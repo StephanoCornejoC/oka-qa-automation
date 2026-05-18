@@ -7,7 +7,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --project=chromium tests/ui",
     "test:api": "playwright test --project=api",
-    "test:firefox": "playwright test --project=firefox",
+    "test:edge": "playwright test --project=edge",
     "test:all": "playwright test",
     "report": "playwright show-report"
   },

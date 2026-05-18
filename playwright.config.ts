@@ -30,8 +30,8 @@ export default defineConfig({
       testMatch: /tests\/ui\/.*\.spec\.ts/,
     },
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      name: 'edge',
+      use: { ...devices['Desktop Edge'], channel: 'msedge' },
       testMatch: /tests\/ui\/.*\.spec\.ts/,
     },
     {
