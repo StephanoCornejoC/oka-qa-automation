@@ -16,7 +16,10 @@ export default defineConfig({
     baseURL: 'https://opensource-demo.orangehrmlive.com',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    // Video off por defecto: requiere ffmpeg descargado en AppData y en
+    // entornos corporativos con AppLocker no se puede ejecutar. Los traces
+    // ya nos dan replay completo; el video es redundante.
+    video: 'off',
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
   },
@@ -25,8 +28,8 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'chrome',
+      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
       testMatch: /tests\/ui\/.*\.spec\.ts/,
     },
     {
