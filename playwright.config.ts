@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const isCI = !!process.env.CI;
 const adminAuthFile = 'playwright/.auth/admin.json';
+const essAuthFile = 'playwright/.auth/ess.json';
 
 export default defineConfig({
   testDir: './tests',
@@ -26,9 +27,14 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'setup',
+      name: 'setup-admin',
       use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-      testMatch: /tests\/setup\/.*\.setup\.ts/,
+      testMatch: /tests\/setup\/auth\.setup\.ts/,
+    },
+    {
+      name: 'setup-ess',
+      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+      testMatch: /tests\/setup\/ess\.setup\.ts/,
     },
     {
       name: 'chrome',
@@ -38,7 +44,8 @@ export default defineConfig({
         storageState: adminAuthFile,
       },
       testMatch: /tests\/ui\/.*\.spec\.ts/,
-      dependencies: ['setup'],
+      testIgnore: /tests\/ui\/users-permissions\.spec\.ts/,
+      dependencies: ['setup-admin'],
     },
     {
       name: 'edge',
@@ -48,7 +55,18 @@ export default defineConfig({
         storageState: adminAuthFile,
       },
       testMatch: /tests\/ui\/.*\.spec\.ts/,
-      dependencies: ['setup'],
+      testIgnore: /tests\/ui\/users-permissions\.spec\.ts/,
+      dependencies: ['setup-admin'],
+    },
+    {
+      name: 'chrome-ess',
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        storageState: essAuthFile,
+      },
+      testMatch: /tests\/ui\/users-permissions\.spec\.ts/,
+      dependencies: ['setup-ess'],
     },
     {
       name: 'api',
