@@ -12,8 +12,7 @@ test.describe('E-UI-01: Login - flujo completo', () => {
     await login.login(adminUser.username, adminUser.password);
 
     await dashboard.expectLoaded();
-    // El user dropdown deberia tener algun texto. No hardcodeo "Admin"
-    // porque depende del PIM record del demo y a veces lo cambian.
+
     const userName = await dashboard.getUserName();
     expect(userName.trim().length).toBeGreaterThan(0);
   });
@@ -22,7 +21,7 @@ test.describe('E-UI-01: Login - flujo completo', () => {
     const login = new LoginPage(page);
 
     await login.goto();
-    await login.login(adminUser.username, 'definitelyWrong123');
+    await login.login(adminUser.username, 'contraseña_incorrecta');
 
     await expect(login.invalidCredentials).toBeVisible();
     await expect(page).not.toHaveURL(/.*\/dashboard\/index/);
@@ -32,8 +31,7 @@ test.describe('E-UI-01: Login - flujo completo', () => {
     const login = new LoginPage(page);
 
     await login.goto();
-    // Dejo username vacio a proposito, password lo lleno para aislar la validacion
-    await login.passwordInput.fill('whatever123');
+    await login.passwordInput.fill(adminUser.password);
     await login.loginButton.click();
 
     const errors = await login.getFieldErrorTexts();
@@ -55,7 +53,6 @@ test.describe('E-UI-01: Login - flujo completo', () => {
   });
 
   test('Intento de acceso directo a URL protegida sin sesión → validar redirección al login', async ({ page }) => {
-    // Sin loguearse, intento entrar al dashboard directo
     await page.goto('/web/index.php/dashboard/index');
 
     await expect(page).toHaveURL(/.*\/auth\/login/);
