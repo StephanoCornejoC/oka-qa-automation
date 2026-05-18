@@ -3,10 +3,7 @@ import { UsersListPage } from '../../src/pages/UsersListPage';
 import { adminUser } from '../../src/fixtures/credentials';
 import { createDisposableUser } from '../../src/fixtures/users';
 
-// describe.serial: los tests comparten estado en el demo (creamos/borramos
-// un usuario en el test de Eliminar) y el demo público de OrangeHRM tiene
-// rate limiting cuando entran muchos requests en paralelo.
-// retries: 2 mitiga el net::ERR_ABORTED esporádico del demo público.
+
 test.describe.configure({ mode: 'serial', retries: 2 });
 test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
   test('Filtrar usuarios por rol Admin → validar que solo se muestran usuarios con ese rol', async ({ page }) => {
@@ -38,14 +35,10 @@ test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
   });
 
   test('Acción Eliminar sobre un usuario → validar confirmación y desaparición del registro', async ({ page }) => {
-    // Timeout extendido: createDisposableUser puede reintentar con
-    // varios employees si el pool del demo está agotado en este run.
     test.setTimeout(90_000);
 
     const users = new UsersListPage(page);
 
-    // Crear un usuario throwaway para borrarlo, en lugar de borrar uno real.
-    // Mantiene el test auto-suficiente y reversible.
     const throwawayUsername = `tmp_del_${Date.now()}`;
     await createDisposableUser(page, throwawayUsername);
 

@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PetstoreOrder",
+  "description": "Contrato del recurso Order de Petstore Swagger",
+  "type": "object",
+  "required": ["id", "petId", "quantity", "shipDate", "status", "complete"],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "description": "Identificador único de la orden"
+    },
+    "petId": {
+      "type": "integer",
+      "description": "ID del pet asociado"
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "shipDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["placed", "approved", "delivered"]
+    },
+    "complete": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

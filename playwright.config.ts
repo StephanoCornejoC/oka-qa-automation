@@ -61,7 +61,11 @@ export default defineConfig({
     {
       name: 'api',
       use: {
-        baseURL: 'https://petstore.swagger.io/v2',
+        // baseURL sin path: cuando un request usa path absoluto (empieza
+        // con /), URL resolution reemplaza el path del baseURL. Si lo
+        // ponemos como '.../v2', el /v2 se pierde. Lo declaramos en el
+        // PetstoreClient como prefijo explícito.
+        baseURL: 'https://petstore.swagger.io',
         extraHTTPHeaders: {
           'Content-Type': 'application/json',
           'accept': 'application/json',
