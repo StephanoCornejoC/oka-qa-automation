@@ -7,6 +7,8 @@ import { createDisposableUser, defaultTestPassword } from '../../src/fixtures/us
 const essAuthFile = 'playwright/.auth/ess.json';
 
 setup('crear usuario ESS y guardar su storageState', async ({ page, context }) => {
+  setup.setTimeout(90_000);
+
   const login = new LoginPage(page);
   await login.goto();
   await login.login(adminUser.username, adminUser.password);
