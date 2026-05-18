@@ -4,6 +4,14 @@ const isCI = !!process.env.CI;
 const adminAuthFile = 'playwright/.auth/admin.json';
 const essAuthFile = 'playwright/.auth/ess.json';
 
+const primaryBrowser = isCI
+  ? { ...devices['Desktop Chrome'] }
+  : { ...devices['Desktop Chrome'], channel: 'chrome' };
+
+const secondaryBrowser = isCI
+  ? { ...devices['Desktop Firefox'] }
+  : { ...devices['Desktop Edge'], channel: 'msedge' };
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -28,43 +36,31 @@ export default defineConfig({
   projects: [
     {
       name: 'setup-admin',
-      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+      use: primaryBrowser,
       testMatch: /tests\/setup\/auth\.setup\.ts/,
     },
     {
       name: 'setup-ess',
-      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
+      use: primaryBrowser,
       testMatch: /tests\/setup\/ess\.setup\.ts/,
     },
     {
       name: 'chrome',
-      use: {
-        ...devices['Desktop Chrome'],
-        channel: 'chrome',
-        storageState: adminAuthFile,
-      },
+      use: { ...primaryBrowser, storageState: adminAuthFile },
       testMatch: /tests\/ui\/.*\.spec\.ts/,
       testIgnore: /tests\/ui\/users-permissions\.spec\.ts/,
       dependencies: ['setup-admin'],
     },
     {
       name: 'edge',
-      use: {
-        ...devices['Desktop Edge'],
-        channel: 'msedge',
-        storageState: adminAuthFile,
-      },
+      use: { ...secondaryBrowser, storageState: adminAuthFile },
       testMatch: /tests\/ui\/.*\.spec\.ts/,
       testIgnore: /tests\/ui\/users-permissions\.spec\.ts/,
       dependencies: ['setup-admin'],
     },
     {
       name: 'chrome-ess',
-      use: {
-        ...devices['Desktop Chrome'],
-        channel: 'chrome',
-        storageState: essAuthFile,
-      },
+      use: { ...primaryBrowser, storageState: essAuthFile },
       testMatch: /tests\/ui\/users-permissions\.spec\.ts/,
       dependencies: ['setup-ess'],
     },
