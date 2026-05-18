@@ -19,8 +19,6 @@ test.describe('E-API-04: Flujo end-to-end encadenado', () => {
       const response = await client.getOrder(payload.id);
       expect(response.status()).toBe(200);
       const body = await response.json();
-      // Validar contrato completo: la order recién creada debe respetar
-      // el schema, no solo "existir".
       expect(validateAgainstSchema(body, orderSchema)).toBeNull();
     });
 

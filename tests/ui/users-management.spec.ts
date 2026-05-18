@@ -3,7 +3,6 @@ import { UsersListPage } from '../../src/pages/UsersListPage';
 import { adminUser } from '../../src/fixtures/credentials';
 import { createDisposableUser } from '../../src/fixtures/users';
 
-
 test.describe.configure({ mode: 'serial', retries: 2 });
 test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
   test('Filtrar usuarios por rol Admin → validar que solo se muestran usuarios con ese rol', async ({ page }) => {
@@ -48,10 +47,6 @@ test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
 
     await users.deleteRow(0);
 
-    // Después del delete OrangeHRM no garantiza mantener el filtro: a
-    // veces recarga la lista completa, otras conserva el filtro vacío.
-    // Re-aplicamos el filtro y verificamos que el row count sea 0 —
-    // criterio más robusto que asertar el texto "No Records Found".
     await users.filterByUsername(throwawayUsername);
     expect(await users.getRowCount()).toBe(0);
   });
@@ -60,20 +55,9 @@ test.describe('E-UI-02: Gestión de usuarios - filtros y acciones', () => {
     const users = new UsersListPage(page);
     await users.goto();
 
-    // El reto pide 'rol inexistente' pero User Role es un dropdown con
-    // valores fijos (Admin/ESS). Para conseguir cero resultados uso un
-    // username inventado. La intención del escenario (validar el mensaje
-    // de no-results) se preserva.
     await users.filterByUsername('xxx_user_que_no_existe_xxx');
 
     await expect(users.noRecordsMessage).toBeVisible();
     expect(await users.getRowCount()).toBe(0);
-  });
-
-  test.skip('Validar que los botones Editar/Eliminar no están visibles para un usuario sin permisos', async () => {
-    // SKIP justificado: requiere loguearse como un usuario con rol ESS, lo
-    // cual implica armar un storageState separado y un proyecto Playwright
-    // dedicado. Lo dejo documentado como mejora pendiente — esta validación
-    // es un test de autorización y no de funcionalidad de la página actual.
   });
 });

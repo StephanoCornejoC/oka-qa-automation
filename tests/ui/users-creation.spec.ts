@@ -19,7 +19,6 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
 
     await expect(page).toHaveURL(/.*\/admin\/viewSystemUsers/);
 
-    // Búsqueda posterior: el usuario tiene que aparecer en la tabla
     await users.filterByUsername(newUsername);
     expect(await users.getRowCount()).toBe(1);
   });
@@ -31,9 +30,6 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
     await form.save();
 
     const errors = await form.getValidationErrorTexts();
-    // Esperamos al menos 5 mensajes 'Required' (User Role, Employee Name,
-    // Status, Username, Password). El de Confirm Password también aparece
-    // cuando dejas el de Password vacío.
     const requiredCount = errors.filter((e) => e.trim() === 'Required').length;
     expect(requiredCount).toBeGreaterThanOrEqual(5);
   });
@@ -42,11 +38,9 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
     const form = new UserFormPage(page);
 
     await form.gotoAdd();
-    // Username 'Admin' siempre existe en el demo
     await form.fill(buildUserInput({ username: adminUser.username }));
     await form.save();
 
-    // Mensaje específico que muestra OrangeHRM
     await expect(page.getByText('Already exists')).toBeVisible();
   });
 
@@ -70,20 +64,16 @@ test.describe('E-UI-03: Creación de usuario - validación completa', () => {
     const dashboard = new DashboardPage(page);
     const newUsername = `e2e_${Date.now()}`;
 
-    // 1) Crear el usuario logueado como admin
     await form.gotoAdd();
     await form.fill(buildUserInput({ username: newUsername, password: defaultTestPassword }));
     await form.save();
     await expect(page).toHaveURL(/.*\/admin\/viewSystemUsers/);
 
-    // 2) Limpiar la sesión del admin antes de loguear con el nuevo user
     await context.clearCookies();
     await login.goto();
 
-    // 3) Loguearse con las nuevas credenciales
     await login.login(newUsername, defaultTestPassword);
 
-    // 4) Validar que llegó al dashboard
     await dashboard.expectLoaded();
   });
 });
