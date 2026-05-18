@@ -3,6 +3,11 @@ import { LoginPage } from '../../src/pages/LoginPage';
 import { DashboardPage } from '../../src/pages/DashboardPage';
 import { adminUser } from '../../src/fixtures/credentials';
 
+// Estos tests prueban el flujo de login en si: deben empezar SIN sesion.
+// Sobreescribimos el storageState global para arrancar con un contexto
+// limpio (sin cookies de admin precargadas).
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('E-UI-01: Login - flujo completo', () => {
   test('Login exitoso con credenciales válidas → validar redirección al dashboard y nombre de usuario visible', async ({ page }) => {
     const login = new LoginPage(page);
